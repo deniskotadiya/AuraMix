@@ -4,19 +4,22 @@ import '../models/dps_control.dart';
 import '../models/acoustic_profile.dart';
 import 'ad_service.dart';
 
-class DPSEngine extends ChangeNotifier {
-  DPSEngine._();
-  static final DPSEngine instance = DPSEngine._();
+typedef DPSEngine = DSPEngine;
 
-  // Active DPS Preset parameters
-  DPSPreset _activePreset = defaultPresets.first;
+class DSPEngine extends ChangeNotifier {
+  DSPEngine._();
+  static final DSPEngine instance = DSPEngine._();
+
+  // Active DSP Preset parameters
+  DSPPreset _activePreset = defaultPresets.first;
   bool _dpsEnabled = true;
 
   // Active Acoustic Output Profile (Earbuds/TWS, Over-Ear Headphones, Car Cockpit, Speaker)
   AcousticProfileType _activeDeviceProfile = AcousticProfileType.earbuds;
 
-  DPSPreset get activePreset => _activePreset;
+  DSPPreset get activePreset => _activePreset;
   bool get dpsEnabled => _dpsEnabled;
+  bool get dspEnabled => _dpsEnabled;
   AcousticProfileType get activeDeviceProfileType => _activeDeviceProfile;
   AcousticProfile get activeDeviceProfile => AcousticProfile.getProfile(_activeDeviceProfile);
 
@@ -71,8 +74,10 @@ class DPSEngine extends ChangeNotifier {
   void toggleDPSEnabled() {
     _dpsEnabled = !_dpsEnabled;
     notifyListeners();
-    AdService.instance.recordUserAction(reason: 'DPS Toggled');
+    AdService.instance.recordUserAction(reason: 'DSP Toggled');
   }
+
+  void toggleDSPEnabled() => toggleDPSEnabled();
 
   void loadPreset(DPSPreset preset) {
     _activePreset = preset;

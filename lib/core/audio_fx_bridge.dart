@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'dps_engine.dart';
+import '../models/acoustic_profile.dart';
 
 class AudioFxBridge {
   AudioFxBridge._();
@@ -11,15 +12,25 @@ class AudioFxBridge {
   int? _currentSessionId;
   bool _initialized = false;
 
-  void attachToSession(int? sessionId) {
-    if (!Platform.isAndroid || sessionId == null || sessionId <= 0) return;
-    if (_currentSessionId == sessionId && _initialized) return;
+  /// Initializes default session 0 (global Android media mix) so DSP effects are active immediately
+  void initDefault() {
+    if (!Platform.isAndroid) return;
+    attachToSession(0);
+  }
 
-    _currentSessionId = sessionId;
+  void attachToSession(int? sessionId) {
+    if (!Platform.isAndroid) return;
+    final targetSession = (sessionId != null && sessionId >= 0) ? sessionId : 0;
+    if (_currentSessionId == targetSession && _initialized) {
+      syncEffects();
+      return;
+    }
+
+    _currentSessionId = targetSession;
     _initialized = true;
 
-    _channel.invokeMethod('initSession', {'sessionId': sessionId}).then((_) {
-      debugPrint('[AudioFxBridge] Attached native DSP audiofx to session $sessionId');
+    _channel.invokeMethod('initSession', {'sessionId': targetSession}).then((_) {
+      debugPrint('[AudioFxBridge] Attached native DSP audiofx to session $targetSession');
       syncEffects();
     }).catchError((e) {
       debugPrint('[AudioFxBridge] initSession error: $e');
@@ -27,7 +38,11 @@ class AudioFxBridge {
   }
 
   void syncEffects() {
-    if (!Platform.isAndroid || !_initialized || _currentSessionId == null) return;
+    if (!Platform.isAndroid) return;
+    if (!_initialized) {
+      initDefault();
+      return;
+    }
 
     final dps = DPSEngine.instance;
     final active = dps.activePreset;
@@ -39,11 +54,11 @@ class AudioFxBridge {
 
     _channel.invokeMethod('setEnabled', {'enabled': true}).catchError((_) {});
 
-    // 1. Calculate DJ 3-Band Frequency Kill Isolators & Karaoke Processing
+    // 1. Calculate DJ Frequency Isolators, Vocals, Instruments & EQ
     // Range is -1500 mB (-15 dB) to +1500 mB (+15 dB)
-    // Paired with DynamicsProcessing (-60 dB brickwall), KILL completely silences that band.
     final isLowKilled = active.bassGain <= -11.0;
     final isMidKilled = active.musicGain <= -11.0;
+    final isVocalKilled = active.vocalGain <= -11.0;
     final isHighKilled = active.trebleGain <= -11.0;
     final isKaraoke = active.karaokeEnabled;
 
@@ -52,9 +67,9 @@ class AudioFxBridge {
     if (isLowKilled) {
       band0 = -1500; // 100% kill of sub-bass
     } else if (active.bassGain < 0) {
-      band0 = ((active.eqBands[0] * 60) + (active.bassGain * 125)).round().clamp(-1500, 1500);
+      band0 = ((active.eqBands[0] * 100) + (active.bassGain * 125)).round().clamp(-1500, 1500);
     } else {
-      band0 = ((active.eqBands[0] * 60) + (active.bassGain * 115) + (active.bassBoost * 400)).round().clamp(-1500, 1500);
+      band0 = ((active.eqBands[0] * 100) + (active.bassGain * 120) + (active.bassBoost * 450)).round().clamp(-1500, 1500);
     }
 
     // Band 1 (~230 Hz: Bass punch, Low-mids & Rhythm)
@@ -62,40 +77,44 @@ class AudioFxBridge {
     if (isLowKilled) {
       band1 = -1500; // 100% kill of bass punch
     } else if (active.bassGain < 0) {
-      band1 = ((active.eqBands[2] * 70) + (active.bassGain * 125)).round().clamp(-1500, 1500);
+      band1 = ((active.eqBands[2] * 100) + (active.bassGain * 125)).round().clamp(-1500, 1500);
     } else {
       final bassContrib = active.bassGain * 100;
-      final midContrib = active.musicGain * 30;
-      band1 = ((active.eqBands[2] * 70) + bassContrib + midContrib).round().clamp(-1500, 1500);
+      final midContrib = active.musicGain * 40;
+      band1 = ((active.eqBands[2] * 100) + bassContrib + midContrib).round().clamp(-1500, 1500);
     }
 
-    // Band 2 (~910 Hz: Mid-body, Vocals, Guitars, Keys)
+    // Band 2 (~910 Hz: Mid-body, Vocals, Words Presence, Guitars)
     int band2;
-    if (isMidKilled) {
-      band2 = -1500; // 100% kill of midrange
+    if (isMidKilled && isVocalKilled) {
+      band2 = -1500;
     } else if (isKaraoke) {
       band2 = -1500; // Notch out lead vocal formant for karaoke
-    } else if (active.musicGain < 0) {
-      band2 = ((active.eqBands[4] * 70) + (active.musicGain * 125)).round().clamp(-1500, 1500);
+    } else if (isVocalKilled) {
+      band2 = -1350 + (active.musicGain * 30).round();
+    } else if (isMidKilled) {
+      band2 = -1300 + (active.vocalGain * 30).round();
     } else {
-      final midContrib = active.musicGain * 120;
-      band2 = ((active.eqBands[4] * 70) + midContrib).round().clamp(-1500, 1500);
+      final midContrib = (active.musicGain * 60).round();
+      final vocalContrib = (active.vocalGain * 70).round();
+      band2 = ((active.eqBands[4] * 100) + midContrib + vocalContrib).round().clamp(-1500, 1500);
     }
 
-    // Band 3 (~3.6 kHz: Vocal presence, Snare attack, High-mids)
+    // Band 3 (~3.6 kHz: Vocal presence, Speech clarity, Snare attack, High-mids)
     int band3;
     if (isMidKilled && isHighKilled) {
       band3 = -1500;
-    } else if (isMidKilled) {
-      band3 = isHighKilled ? -1500 : -1400;
+    } else if (isVocalKilled) {
+      band3 = -1400; // Kill vocal presence & harmonics
+    } else if (isKaraoke) {
+      band3 = -1100 + (active.trebleGain * 40).round();
     } else if (isHighKilled) {
       band3 = -1200 + (active.musicGain * 30).round();
-    } else if (isKaraoke) {
-      band3 = -1000 + (active.trebleGain * 40).round();
     } else {
-      final midContrib = active.musicGain * 70;
-      final highContrib = active.trebleGain * 70;
-      band3 = ((active.eqBands[6] * 70) + midContrib + highContrib + (active.clarity * 150)).round().clamp(-1500, 1500);
+      final vocalContrib = (active.vocalGain * 80).round();
+      final midContrib = (active.musicGain * 40).round();
+      final highContrib = (active.trebleGain * 50).round();
+      band3 = ((active.eqBands[6] * 100) + vocalContrib + midContrib + highContrib + (active.clarity * 250)).round().clamp(-1500, 1500);
     }
 
     // Band 4 (~14 kHz: Highs, Air, Cymbals, Shimmer)
@@ -103,9 +122,9 @@ class AudioFxBridge {
     if (isHighKilled) {
       band4 = -1500; // 100% kill of highs
     } else if (active.trebleGain < 0) {
-      band4 = ((active.eqBands[9] * 70) + (active.trebleGain * 125)).round().clamp(-1500, 1500);
+      band4 = ((active.eqBands[9] * 100) + (active.trebleGain * 125)).round().clamp(-1500, 1500);
     } else {
-      band4 = ((active.eqBands[9] * 70) + (active.trebleGain * 120) + (active.tubeWarmth * 150)).round().clamp(-1500, 1500);
+      band4 = ((active.eqBands[9] * 100) + (active.trebleGain * 120) + (active.tubeWarmth * 200)).round().clamp(-1500, 1500);
     }
 
     _channel.invokeMethod('setEqualizerBands', {
@@ -117,22 +136,30 @@ class AudioFxBridge {
     if (isLowKilled || active.bassGain <= -6.0) {
       bassFactor = 0; // Completely off
     } else {
-      bassFactor = ((active.bassBoost * 0.70 + (active.bassGain > 0 ? (active.bassGain / 12.0) * 0.30 : 0.0)) * 1000).round().clamp(0, 1000);
+      final base = active.bassBoost;
+      final extraGain = active.bassGain > 0 ? (active.bassGain / 12.0) * 0.35 : 0.0;
+      final carExtra = dps.activeDeviceProfileType == AcousticProfileType.car ? 0.25 : 0.0;
+      bassFactor = (((base + extraGain + carExtra) * 1000).round()).clamp(0, 1000);
     }
     _channel.invokeMethod('setBassBoost', {'strength': bassFactor}).catchError((_) {});
 
-    // 3. Hardware Virtualizer (3D Spatializer & Karaoke Vocal Cancellation)
+    // 3. Hardware Virtualizer (3D Spatializer & Soundstage Widening)
     int virtualizerFactor;
     if (isKaraoke) {
-      // Maximized phase cancellation to subtract center-panned vocals
       virtualizerFactor = 1000;
     } else {
-      virtualizerFactor = (active.surround3D * 1000).round().clamp(0, 1000);
+      final carExtra = dps.activeDeviceProfileType == AcousticProfileType.car ? 0.20 : 0.0;
+      virtualizerFactor = (((active.surround3D + carExtra) * 1000).round()).clamp(0, 1000);
     }
     _channel.invokeMethod('setVirtualizer', {'strength': virtualizerFactor}).catchError((_) {});
 
-    // 4. Dynamic Loudness & Compression
-    final loudnessGain = ((active.compressor * 0.6 + active.clarity * 0.4) * 800).round().clamp(0, 1200);
+    // 4. Dynamic Loudness & Compression (makes music loud, punchy and full in vehicle cabins)
+    int loudnessGain;
+    if (dps.activeDeviceProfileType == AcousticProfileType.car) {
+      loudnessGain = (700 + (active.compressor * 800) + (active.clarity * 500)).round().clamp(500, 2200);
+    } else {
+      loudnessGain = ((active.compressor * 800) + (active.clarity * 600)).round().clamp(0, 1600);
+    }
     _channel.invokeMethod('setLoudness', {'gain': loudnessGain}).catchError((_) {});
 
     // 5. Environmental Reverb Preset

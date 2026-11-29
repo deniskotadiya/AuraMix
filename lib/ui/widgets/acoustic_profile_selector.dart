@@ -35,7 +35,7 @@ class AcousticProfileSelector extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 const Text(
-                  'ACOUSTIC OUTPUT TARGET',
+                  'ACOUSTIC DSP OUTPUT TARGET',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,

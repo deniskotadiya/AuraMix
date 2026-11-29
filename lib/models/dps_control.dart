@@ -27,7 +27,9 @@ class SongRecommendation {
   );
 }
 
-class DPSPreset {
+typedef DPSPreset = DSPPreset;
+
+class DSPPreset {
   final String id;
   final String title;
   final String description;
@@ -65,7 +67,7 @@ class DPSPreset {
   final List<SongRecommendation> recommendedSongs;
   String? userReaction; // 'like', 'dislike', or null
 
-  DPSPreset({
+  DSPPreset({
     required this.id,
     required this.title,
     required this.description,
@@ -98,7 +100,7 @@ class DPSPreset {
        eqBands = eqBands ?? List.filled(10, 0.0),
        recommendedSongs = recommendedSongs ?? [];
 
-  DPSPreset copyWith({
+  DSPPreset copyWith({
     String? id,
     String? title,
     String? description,
@@ -128,7 +130,7 @@ class DPSPreset {
     List<SongRecommendation>? recommendedSongs,
     String? userReaction,
   }) {
-    return DPSPreset(
+    return DSPPreset(
       id: id ?? this.id,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -191,8 +193,8 @@ class DPSPreset {
     'userReaction': userReaction,
   };
 
-  factory DPSPreset.fromJson(Map<String, dynamic> json) {
-    return DPSPreset(
+  factory DSPPreset.fromJson(Map<String, dynamic> json) {
+    return DSPPreset(
       id: json['id'] as String,
       title: json['title'] as String? ?? 'Untitled Preset',
       description: json['description'] as String? ?? '',

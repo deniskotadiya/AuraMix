@@ -273,7 +273,7 @@ class _PremiumUnlockDialogState extends State<PremiumUnlockDialog> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Permanent unlock for all DPS controls & zero ads forever.',
+                            'Permanent unlock for all DSP controls & zero ads forever.',
                             style: TextStyle(fontSize: 11, color: Colors.white60),
                           ),
                         ],

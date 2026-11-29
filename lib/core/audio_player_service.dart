@@ -140,10 +140,23 @@ class AudioPlayerService extends ChangeNotifier {
       debugPrint('[AudioPlayerService] AudioSession setup error: $e');
     }
 
+    // Initialize hardware DSP audio effects engine immediately on app launch
+    AudioFxBridge.instance.initDefault();
+
     // Connect real-time hardware DSP Audio Effects (Equalizer, BassBoost, Virtualizer, Loudness)
     _player.androidAudioSessionIdStream.listen((sessionId) {
       if (sessionId != null) {
         AudioFxBridge.instance.attachToSession(sessionId);
+      }
+    });
+
+    _player.playerStateStream.listen((state) {
+      if (state.playing) {
+        if (_player.androidAudioSessionId != null) {
+          AudioFxBridge.instance.attachToSession(_player.androidAudioSessionId);
+        } else {
+          AudioFxBridge.instance.syncEffects();
+        }
       }
     });
 
@@ -568,6 +581,8 @@ class AudioPlayerService extends ChangeNotifier {
       await _player.play();
       if (_player.androidAudioSessionId != null) {
         AudioFxBridge.instance.attachToSession(_player.androidAudioSessionId);
+      } else {
+        AudioFxBridge.instance.syncEffects();
       }
       notifyListeners();
       AdService.instance.recordUserAction(reason: 'Audio Track Changed');

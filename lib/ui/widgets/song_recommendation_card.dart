@@ -38,7 +38,7 @@ class SongRecommendationCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Tell the community which song sounds best with this DPS effect!',
+                'Tell the community which song sounds best with this DSP effect!',
                 style: TextStyle(fontSize: 12, color: Colors.white70),
               ),
               const SizedBox(height: 14),

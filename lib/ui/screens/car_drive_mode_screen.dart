@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import '../../core/audio_player_service.dart';
 import '../../core/dps_engine.dart';
+import '../../models/acoustic_profile.dart';
 import '../widgets/animated_visualizer.dart';
 
 class CarDriveModeScreen extends StatefulWidget {
@@ -40,30 +41,31 @@ class _CarDriveModeScreenState extends State<CarDriveModeScreen> {
   }
 
   void _setCarAcousticMode(String mode) {
-    final dps = DPSEngine.instance;
+    final dsp = DSPEngine.instance;
+    dsp.setAcousticProfile(AcousticProfileType.car);
     switch (mode) {
       case 'Highway Roar':
-        dps.setBassBoost(0.90);
-        dps.setCompressor(0.80);
-        dps.setClarity(0.70);
-        dps.setSurround3D(0.65);
+        dsp.setBassBoost(0.95);
+        dsp.setCompressor(0.85);
+        dsp.setClarity(0.80);
+        dsp.setSurround3D(0.75);
         break;
       case 'Night Cabin':
-        dps.setBassBoost(0.65);
-        dps.setTubeWarmth(0.85);
-        dps.setSurround3D(0.80);
-        dps.setClarity(0.75);
+        dsp.setBassBoost(0.75);
+        dsp.setTubeWarmth(0.85);
+        dsp.setSurround3D(0.85);
+        dsp.setClarity(0.80);
         break;
       case 'City Cruiser':
-        dps.setBassBoost(0.70);
-        dps.setClarity(0.85);
-        dps.setSurround3D(0.50);
-        dps.setCompressor(0.40);
+        dsp.setBassBoost(0.80);
+        dsp.setClarity(0.85);
+        dsp.setSurround3D(0.70);
+        dsp.setCompressor(0.60);
         break;
       case 'Subwoofer Max':
-        dps.setBassBoost(1.0);
-        dps.setCompressor(0.85);
-        dps.setSurround3D(0.40);
+        dsp.setBassBoost(1.0);
+        dsp.setCompressor(0.90);
+        dsp.setSurround3D(0.80);
         break;
     }
 
@@ -71,7 +73,7 @@ class _CarDriveModeScreenState extends State<CarDriveModeScreen> {
       SnackBar(
         duration: const Duration(seconds: 1),
         backgroundColor: const Color(0xFF162B44),
-        content: Text('🚗 Car Acoustic Mode: $mode Active'),
+        content: Text('🚗 Car DSP Mode: $mode Active'),
       ),
     );
   }
@@ -122,28 +124,39 @@ class _CarDriveModeScreenState extends State<CarDriveModeScreen> {
                             ),
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppTheme.carNeonGreen.withAlpha(30),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.carNeonGreen.withAlpha(90)),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.directions_car, size: 14, color: AppTheme.carNeonGreen),
-                              SizedBox(width: 4),
-                              Text(
-                                'CAR COCKPIT HUD',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                  color: AppTheme.carNeonGreen,
-                                ),
+                        GestureDetector(
+                          onTap: () {
+                            DSPEngine.instance.toggleDSPEnabled();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                duration: const Duration(seconds: 1),
+                                content: Text(DSPEngine.instance.dspEnabled ? '✨ Car DSP Sound Active' : 'Audio DSP Bypassed'),
                               ),
-                            ],
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: DSPEngine.instance.dspEnabled ? AppTheme.carNeonGreen.withAlpha(30) : Colors.white10,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: DSPEngine.instance.dspEnabled ? AppTheme.carNeonGreen.withAlpha(90) : Colors.white24),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.equalizer_rounded, size: 14, color: DSPEngine.instance.dspEnabled ? AppTheme.carNeonGreen : Colors.white54),
+                                const SizedBox(width: 4),
+                                Text(
+                                  DSPEngine.instance.dspEnabled ? 'DSP ACTIVE' : 'DSP BYPASS',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 1.2,
+                                    color: DSPEngine.instance.dspEnabled ? AppTheme.carNeonGreen : Colors.white54,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         IconButton(

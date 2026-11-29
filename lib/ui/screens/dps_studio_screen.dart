@@ -11,6 +11,8 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/acoustic_profile_selector.dart';
 import 'create_preset_screen.dart';
 
+typedef DSPStudioScreen = DPSStudioScreen;
+
 class DPSStudioScreen extends StatelessWidget {
   const DPSStudioScreen({super.key});
 
@@ -47,7 +49,7 @@ class DPSStudioScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('DPS Sound Studio'),
+            title: const Text('DSP Sound Studio'),
             actions: [
               IconButton(
                 icon: const Icon(Icons.bookmark_add_outlined, color: AppTheme.neonCyan),
@@ -76,7 +78,7 @@ class DPSStudioScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Master DPS Switch Header
+                        // Master DSP Switch Header
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           decoration: AppTheme.neonBoxDecoration(
@@ -109,7 +111,7 @@ class DPSStudioScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const Text(
-                                        'DIGITAL POWER STATION',
+                                        'DIGITAL SIGNAL PROCESSOR (DSP)',
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w900,
@@ -118,7 +120,7 @@ class DPSStudioScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        dps.dpsEnabled ? 'Acoustic processing online' : 'Audio DSP bypassed',
+                                        dps.dpsEnabled ? 'Acoustic DSP processing online' : 'Audio DSP bypassed',
                                         style: const TextStyle(fontSize: 11, color: Colors.white54),
                                       ),
                                     ],
@@ -205,7 +207,7 @@ class DPSStudioScreen extends StatelessWidget {
 
                         // Preset Selector Carousel
                         const Text(
-                          'DPS PRESET PROFILES',
+                          'DSP PRESET PROFILES',
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2, color: AppTheme.neonCyan),
                         ),
                         const SizedBox(height: 8),
@@ -243,7 +245,7 @@ class DPSStudioScreen extends StatelessWidget {
                                         context,
                                         controlKey: 'preset_${p.id}',
                                         controlName: p.title,
-                                        description: '${p.description}\nUnlock this premium DPS profile for 1 session via Ad or get VIP!',
+                                        description: '${p.description}\nUnlock this premium DSP profile for 1 session via Ad or get VIP!',
                                         onUnlocked: () => dps.loadPreset(p),
                                       );
                                     } else {

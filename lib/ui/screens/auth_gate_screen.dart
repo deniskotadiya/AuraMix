@@ -115,7 +115,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'DPS SOUND EFFECT & CAR COCKPIT AUDIO',
+                      'DSP SOUND EFFECT & CAR COCKPIT AUDIO',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

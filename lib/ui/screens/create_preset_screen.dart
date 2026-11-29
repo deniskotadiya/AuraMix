@@ -71,7 +71,7 @@ class _CreatePresetScreenState extends State<CreatePresetScreen> {
 
     final newPreset = await PresetRepository.instance.createPreset(
       title: title,
-      description: _descCtrl.text.trim().isEmpty ? 'Custom tuned DPS audio preset.' : _descCtrl.text.trim(),
+      description: _descCtrl.text.trim().isEmpty ? 'Custom tuned DSP audio preset.' : _descCtrl.text.trim(),
       category: _category,
       isPublic: _isPublic,
       eqBands: _eqBands,
@@ -87,7 +87,7 @@ class _CreatePresetScreenState extends State<CreatePresetScreen> {
       recommendedSongs: initialSongs,
     );
 
-    // Automatically load into DPS engine
+    // Automatically load into DSP engine
     DPSEngine.instance.loadPreset(newPreset);
 
     if (mounted) {
@@ -108,7 +108,7 @@ class _CreatePresetScreenState extends State<CreatePresetScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create DPS Preset'),
+        title: const Text('Create DSP Preset'),
         actions: [
           TextButton(
             onPressed: _savePreset,

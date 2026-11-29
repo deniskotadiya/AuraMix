@@ -109,15 +109,16 @@ class MainActivity: AudioServiceActivity() {
     }
 
     private fun initAudioEffects(sessionId: Int) {
-        if (sessionId <= 0) return
-        if (sessionId == currentSessionId && equalizer != null) return
+        val targetSession = if (sessionId >= 0) sessionId else 0
+        if (targetSession == currentSessionId && equalizer != null) return
 
         releaseAudioEffects()
-        currentSessionId = sessionId
-        Log.i(TAG, "Initializing hardware DSP audiofx for session ID: $sessionId")
+        currentSessionId = targetSession
+        Log.i(TAG, "Initializing hardware DSP audiofx for session ID: $targetSession")
 
+        // 1. Equalizer (Priority 0 for universal compatibility across all Android devices & car systems)
         try {
-            equalizer = Equalizer(1000, sessionId).apply {
+            equalizer = Equalizer(0, targetSession).apply {
                 enabled = true
             }
             val range = equalizer!!.bandLevelRange
@@ -126,48 +127,75 @@ class MainActivity: AudioServiceActivity() {
                 Log.i(TAG, "Band $b center freq: ${equalizer!!.getCenterFreq(b.toShort()) / 1000} Hz")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error initializing Equalizer: ${e.message}", e)
+            Log.e(TAG, "Error initializing Equalizer on session $targetSession: ${e.message}", e)
+            if (targetSession != 0) {
+                try {
+                    equalizer = Equalizer(0, 0).apply { enabled = true }
+                    Log.i(TAG, "Equalizer fallback to global session 0 succeeded")
+                } catch (e2: Exception) {
+                    Log.e(TAG, "Equalizer fallback to session 0 failed: ${e2.message}")
+                }
+            }
         }
 
+        // 2. Hardware BassBoost (Priority 0)
         try {
-            bassBoost = BassBoost(1000, sessionId).apply {
+            bassBoost = BassBoost(0, targetSession).apply {
                 enabled = true
             }
             Log.i(TAG, "Hardware BassBoost initialized (strength supported: ${bassBoost!!.strengthSupported})")
         } catch (e: Exception) {
-            Log.e(TAG, "Error initializing BassBoost: ${e.message}", e)
+            Log.e(TAG, "Error initializing BassBoost on session $targetSession: ${e.message}", e)
+            if (targetSession != 0) {
+                try {
+                    bassBoost = BassBoost(0, 0).apply { enabled = true }
+                } catch (ignored: Exception) {}
+            }
         }
 
+        // 3. Hardware Virtualizer (Priority 0)
         try {
-            virtualizer = Virtualizer(1000, sessionId).apply {
+            virtualizer = Virtualizer(0, targetSession).apply {
                 enabled = true
             }
             Log.i(TAG, "Hardware Virtualizer initialized (strength supported: ${virtualizer!!.strengthSupported})")
         } catch (e: Exception) {
-            Log.e(TAG, "Error initializing Virtualizer: ${e.message}", e)
+            Log.e(TAG, "Error initializing Virtualizer on session $targetSession: ${e.message}", e)
+            if (targetSession != 0) {
+                try {
+                    virtualizer = Virtualizer(0, 0).apply { enabled = true }
+                } catch (ignored: Exception) {}
+            }
         }
 
+        // 4. Hardware LoudnessEnhancer (KitKat+)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                loudnessEnhancer = LoudnessEnhancer(sessionId).apply {
+                loudnessEnhancer = LoudnessEnhancer(targetSession).apply {
                     enabled = true
                 }
-                Log.i(TAG, "Hardware LoudnessEnhancer initialized")
+                Log.i(TAG, "Hardware LoudnessEnhancer initialized on session $targetSession")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error initializing LoudnessEnhancer: ${e.message}", e)
+            Log.e(TAG, "Error initializing LoudnessEnhancer on session $targetSession: ${e.message}", e)
+            if (targetSession != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                try {
+                    loudnessEnhancer = LoudnessEnhancer(0).apply { enabled = true }
+                } catch (ignored: Exception) {}
+            }
         }
 
+        // 5. Hardware PresetReverb (Priority 0)
         try {
-            presetReverb = PresetReverb(1000, sessionId).apply {
+            presetReverb = PresetReverb(0, targetSession).apply {
                 enabled = true
             }
-            Log.i(TAG, "Hardware PresetReverb initialized")
+            Log.i(TAG, "Hardware PresetReverb initialized on session $targetSession")
         } catch (e: Exception) {
             Log.e(TAG, "Error initializing PresetReverb: ${e.message}", e)
         }
 
-        // Initialize Android DynamicsProcessing (API 28+) for deep isolator brickwall muting (-60 dB cuts)
+        // 6. Android DynamicsProcessing (API 28+) (Priority 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
                 val freqs = floatArrayOf(60f, 230f, 910f, 3600f, 14000f)
@@ -187,10 +215,10 @@ class MainActivity: AudioServiceActivity() {
                 }
                 builder.setPreEqAllChannelsTo(preEq)
                 builder.setPostEqAllChannelsTo(postEq)
-                dynamicsProcessing = DynamicsProcessing(1000, sessionId, builder.build()).apply {
+                dynamicsProcessing = DynamicsProcessing(0, targetSession, builder.build()).apply {
                     enabled = true
                 }
-                Log.i(TAG, "Hardware DynamicsProcessing initialized with 5-band Pre/Post EQ isolator!")
+                Log.i(TAG, "Hardware DynamicsProcessing initialized on session $targetSession with 5-band Pre/Post EQ isolator!")
             } catch (e: Exception) {
                 Log.w(TAG, "DynamicsProcessing not available on this device: ${e.message}")
             }

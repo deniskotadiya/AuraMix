@@ -45,7 +45,7 @@ class _CommunityPresetsScreenState extends State<CommunityPresetsScreen> {
           if (mounted) setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Applied "${preset.title}" DPS effect!'),
+              content: Text('Applied "${preset.title}" DSP effect!'),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -58,7 +58,7 @@ class _CommunityPresetsScreenState extends State<CommunityPresetsScreen> {
       if (mounted) setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Applied "${preset.title}" DPS effect!'),
+          content: Text('Applied "${preset.title}" DSP effect!'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -216,7 +216,7 @@ class _CommunityPresetsScreenState extends State<CommunityPresetsScreen> {
                             Icon(Icons.graphic_eq_rounded, size: 54, color: Colors.white.withAlpha(30)),
                             const SizedBox(height: 12),
                             const Text(
-                              'No DPS Presets Found',
+                              'No DSP Presets Found',
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             const SizedBox(height: 4),
@@ -430,7 +430,7 @@ class _CommunityPresetsScreenState extends State<CommunityPresetsScreen> {
                                           isActive ? Icons.check_circle_rounded : Icons.play_arrow_rounded,
                                           size: 16,
                                         ),
-                                        label: Text(isActive ? 'ACTIVE' : 'APPLY DPS'),
+                                        label: Text(isActive ? 'ACTIVE' : 'APPLY DSP'),
                                         style: FilledButton.styleFrom(
                                           backgroundColor: isActive ? AppTheme.carNeonGreen : AppTheme.neonCyan,
                                           foregroundColor: Colors.black,

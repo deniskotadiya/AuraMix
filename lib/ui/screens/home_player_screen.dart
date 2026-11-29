@@ -476,12 +476,12 @@ class _HomePlayerScreenState extends State<HomePlayerScreen> with SingleTickerPr
                         Row(
                           children: [
                             Text(
-                              dps.dpsEnabled ? 'DPS EFFECT ACTIVE' : 'DPS BYPASSED',
+                              dps.dspEnabled ? 'DSP EFFECT ACTIVE' : 'DSP BYPASSED',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.2,
-                                color: dps.dpsEnabled ? AppTheme.neonCyan : Colors.white38,
+                                color: dps.dspEnabled ? AppTheme.neonCyan : Colors.white38,
                               ),
                             ),
                             const Spacer(),
@@ -660,7 +660,7 @@ class _HomePlayerScreenState extends State<HomePlayerScreen> with SingleTickerPr
           Text(
             currentSong != null
                 ? '${currentSong.artist} · ${currentSong.isAsset ? "Bundled Sound" : "Device Audio"}'
-                : 'Import songs to experience DPS audio enhancement',
+                : 'Import songs to experience DSP audio enhancement',
             style: const TextStyle(
               fontSize: 12,
               color: AppTheme.textMuted,
@@ -1517,12 +1517,12 @@ class _HomePlayerScreenState extends State<HomePlayerScreen> with SingleTickerPr
                 }
               },
             ),
-            // Tune With DPS button (switches to DPS Studio without restarting already playing song)
+            // Tune With DSP button (switches to DSP Studio without restarting already playing song)
             IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
               icon: const Icon(Icons.tune_rounded, size: 18, color: AppTheme.neonCyan),
-              tooltip: 'Tune DPS for this song',
+              tooltip: 'Tune DSP for this song',
               onPressed: () {
                 if (AudioPlayerService.instance.currentSong?.id != song.id) {
                   AudioPlayerService.instance.playSong(song);
@@ -1569,7 +1569,7 @@ class _HomePlayerScreenState extends State<HomePlayerScreen> with SingleTickerPr
                     children: [
                       Icon(Icons.equalizer_rounded, color: AppTheme.neonPurple, size: 18),
                       SizedBox(width: 8),
-                      Text('Customize DPS Effect', style: TextStyle(fontSize: 12)),
+                      Text('Customize DSP Effect', style: TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),

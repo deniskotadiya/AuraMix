@@ -160,7 +160,7 @@ class _MainShellState extends State<MainShell> {
                 ),
                 _NavBarItem(
                   icon: Icons.equalizer_rounded,
-                  label: 'DPS Studio',
+                  label: 'DSP Studio',
                   isSelected: _selectedIndex == 1,
                   onTap: () => setState(() => _selectedIndex = 1),
                 ),
