@@ -86,47 +86,49 @@ class DPSStudioScreen extends StatelessWidget {
                             surfaceColor: const Color(0xFF131526),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 12,
-                                    height: 12,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: dps.dpsEnabled ? AppTheme.carNeonGreen : Colors.redAccent,
-                                      boxShadow: [
-                                        if (dps.dpsEnabled)
-                                          const BoxShadow(
-                                            color: AppTheme.carNeonGreen,
-                                            blurRadius: 8,
-                                            spreadRadius: 2,
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'DIGITAL SIGNAL PROCESSOR (DSP)',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 1.2,
-                                          color: Colors.white,
-                                        ),
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: dps.dpsEnabled ? AppTheme.carNeonGreen : Colors.redAccent,
+                                  boxShadow: [
+                                    if (dps.dpsEnabled)
+                                      const BoxShadow(
+                                        color: AppTheme.carNeonGreen,
+                                        blurRadius: 8,
+                                        spreadRadius: 2,
                                       ),
-                                      Text(
-                                        dps.dpsEnabled ? 'Acoustic DSP processing online' : 'Audio DSP bypassed',
-                                        style: const TextStyle(fontSize: 11, color: Colors.white54),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'DIGITAL SIGNAL PROCESSOR (DSP)',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.8,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      dps.dpsEnabled ? 'Acoustic DSP processing online' : 'Audio DSP bypassed',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 11, color: Colors.white54),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
                               Switch(
                                 value: dps.dpsEnabled,
                                 activeThumbColor: AppTheme.neonCyan,
